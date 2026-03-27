@@ -16,14 +16,24 @@ public class Main {
         // to see how IntelliJ IDEA suggests fixing it.
         System.out.printf("Hello and welcome!Spring business objects");
         ApplicationContext ctx= new AnnotationConfigApplicationContext(AppConfig.class);
-
-
-
         UserDao dao = ctx.getBean(UserDao.class);
         for(User user:dao.getUsers())
         {
             System.out.println(user);
         }
+        System.out.println("----------Get--Read User----------");
+        User u = dao.getUser(125);
+        System.out.println(u);
+        System.out.println("-------Delete User-------------");
+        dao.deleteUser(61);
+        System.out.println("----------Update user----------");
+        User changedUser = new User(u.id(),"CHANGED","changed@gmail.com",!u.active());
+        dao.updateUser(changedUser);
+        System.out.println("----------add new - Create user----------");
+         User newUser = new User(-1,"Eve","eve@gmail.com",false);
+         dao.addUser(newUser);
+        System.out.println(newUser);
+
         /*Connection conn = ctx.getBean(Connection.class);
 
 

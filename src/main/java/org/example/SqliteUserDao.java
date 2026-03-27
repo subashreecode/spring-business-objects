@@ -3,10 +3,7 @@ package org.example;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.sql.Connection;
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Statement;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -39,28 +36,107 @@ public class SqliteUserDao implements UserDao{
         } catch (SQLException e) {
             throw new RuntimeException(e);
         }
-        return List.of(new User(1,"Zoe","Zoe@gmail.com",true),
+        /*return List.of(new User(1,"Zoe","Zoe@gmail.com",true),
         new User(1,"yvonne","yvonne@gmail.com",true)
-        );
+        );*/
+        return users;
     }
 
     @Override
     public User getUser(int id) {
-        return null;
+        User user = null;
+        String sql ="select * from users where id=?";
+        try
+        {
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setInt(1,id);
+            ResultSet rs = stmt.executeQuery();
+
+            while(rs.next())
+            {
+                //int id = rs.getInt("id");
+                String name = rs.getString("name");
+                String email = rs.getString("email");
+                boolean active = rs.getBoolean("active");
+                 user = new User(id,name,email,active);
+                //users.add(user);
+            }
+            rs.close();
+            stmt.close();
+
+        } catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return user;
     }
 
     @Override
     public User updateUser(User user) {
-        return null;
+
+        String sql ="update users SET name=?,email=?,active=? where id =?";
+        try
+        {
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1,user.name());
+            stmt.setString(2, user.email());
+            stmt.setBoolean(3,user.active());
+            stmt.setInt(4,user.id());
+
+
+            stmt.executeUpdate();
+            stmt.close();
+
+        }
+        catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return user;
     }
 
     @Override
     public User addUser(User user) {
-        return null;
+
+        String sql = "INSERT INTO users(name,email,active) values(?,?,?)";
+        User addedUser = null;
+        try
+        {
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setString(1,user.name());
+            stmt.setString(2, user.email());
+            stmt.setBoolean(3,user.active());
+            //stmt.setInt(4,user.id());
+
+
+            stmt.execute();
+            ResultSet rs=stmt.getGeneratedKeys();
+            int addedId=rs.getInt(1);
+            addedUser = new User(addedId,user.name(),user.email(),user.active());
+            stmt.close();
+
+        }
+        catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+        return user;
+
+
     }
 
     @Override
     public void deleteUser(int id) {
+        String sql = "DELETE FROM users where id = ?";
+        try
+        {
+            PreparedStatement stmt = conn.prepareStatement(sql);
+            stmt.setInt(1,id);
+            stmt.execute();
+            stmt.close();
+
+        }
+        catch (SQLException e) {
+            throw new RuntimeException(e);
+        }
+
 
     }
 }

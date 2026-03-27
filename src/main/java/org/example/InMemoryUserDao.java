@@ -17,10 +17,19 @@ public class InMemoryUserDao implements UserDao{
         users.add(new User(4, "Dan", "dan@gmail.com", true));
 
     }
-    public List<User> getUsers() {
+
+
+    public List<User> getUsers(int id) {
+
+
         return users;
     }
 
+
+    @Override
+    public List<User> getUsers() {
+        return List.of();
+    }
 
     @Override
     public User getUser(int id) {
